@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
+using CodingWithCalvin.LaunchyBar.Options;
 using CodingWithCalvin.LaunchyBar.Services;
 using CodingWithCalvin.Otel4Vsix;
 using Microsoft.VisualStudio;
@@ -12,6 +13,7 @@ namespace CodingWithCalvin.LaunchyBar;
 [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
 [Guid("F1D884BA-D328-4A15-89F4-ECACCCD022D1")]
 [ProvideAutoLoad(VSConstants.UICONTEXT.ShellInitialized_string, PackageAutoLoadFlags.BackgroundLoad)]
+[ProvideOptionPage(typeof(LaunchyBarOptionsPage), "LaunchyBar", "Configuration", 0, 0, true)]
 public sealed class LaunchyBarPackage : AsyncPackage
 {
     public static LaunchyBarPackage? Instance { get; private set; }
@@ -21,6 +23,8 @@ public sealed class LaunchyBarPackage : AsyncPackage
     private IShellInjectionService? _shellInjectionService;
     private DebugStateService? _debugStateService;
     private ToolWindowMonitorService? _toolWindowMonitorService;
+
+    internal IConfigurationService? ConfigurationService => _configurationService;
 
     protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
     {
@@ -80,8 +84,12 @@ public sealed class LaunchyBarPackage : AsyncPackage
     {
         if (disposing)
         {
-            _toolWindowMonitorService?.Dispose();
-            _debugStateService?.Dispose();
+            JoinableTaskFactory.Run(async () =>
+            {
+                await JoinableTaskFactory.SwitchToMainThreadAsync();
+                _toolWindowMonitorService?.Dispose();
+                _debugStateService?.Dispose();
+            });
             _shellInjectionService?.Dispose();
             Instance = null;
             VsixTelemetry.Shutdown();

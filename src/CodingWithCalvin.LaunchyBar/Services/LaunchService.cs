@@ -21,24 +21,6 @@ public sealed class LaunchService : ILaunchService
     private readonly AsyncPackage _package;
     private readonly IConfigurationService _configurationService;
 
-    /// <summary>
-    /// Maps VS View commands to their tool window GUIDs for toggle support.
-    /// </summary>
-    private static readonly Dictionary<string, Guid> ToolWindowGuids = new(StringComparer.OrdinalIgnoreCase)
-    {
-        { "View.SolutionExplorer", new Guid(ToolWindowGuids80.SolutionExplorer) },
-        { "View.Output", new Guid(ToolWindowGuids80.Outputwindow) },
-        { "View.ErrorList", new Guid(ToolWindowGuids80.ErrorList) },
-        { "View.TaskList", new Guid(ToolWindowGuids80.TaskList) },
-        { "View.Toolbox", new Guid(ToolWindowGuids80.Toolbox) },
-        { "View.PropertiesWindow", new Guid(ToolWindowGuids80.PropertiesWindow) },
-        { "View.ClassView", new Guid(ToolWindowGuids80.ClassView) },
-        // VS 2022 Terminal (Developer PowerShell)
-        { "View.Terminal", new Guid("d212f56b-c48a-434c-a121-1c5d80b59b9f") },
-        // VS 2022 Git Changes
-        { "View.GitWindow", new Guid("1c64b9c2-e352-428e-a56d-0ace190b99a6") },
-    };
-
     public LaunchService(AsyncPackage package, IConfigurationService configurationService)
     {
         _package = package;
@@ -114,7 +96,7 @@ public sealed class LaunchService : ILaunchService
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
-        if (ToolWindowGuids.TryGetValue(item.Target, out var guid))
+        if (ToolWindowTargetResolver.TryResolve(item.Target, out var guid))
         {
             var shell = await _package.GetServiceAsync(typeof(SVsUIShell)) as IVsUIShell;
             if (shell != null)
@@ -167,7 +149,7 @@ public sealed class LaunchService : ILaunchService
         var otherGuids = _configurationService.Configuration.Items
             .Where(i => i.Type == LaunchItemType.ToolWindow
                      && !i.Target.Equals(currentItem.Target, StringComparison.OrdinalIgnoreCase))
-            .Select(i => ToolWindowGuids.TryGetValue(i.Target, out var g) ? g : (Guid?)null)
+            .Select(i => ToolWindowTargetResolver.TryResolve(i.Target, out var g) ? g : (Guid?)null)
             .Where(g => g.HasValue)
             .Select(g => g!.Value)
             .ToHashSet();

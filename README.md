@@ -28,6 +28,7 @@ If you've used VS Code or JetBrains IDEs, you're probably familiar with the Acti
 - 🎯 **Quick Access** - Launch frequently used tools with a single click
 - 🪟 **Tool Windows** - Toggle tool windows like Solution Explorer, Terminal, and Git Changes (click again to hide)
 - 🐞 **Smart Debug Button** - Automatically switches between Start and Stop based on debugger state
+- 🧩 **Custom JSON Configuration** - Add, remove, reorder, and disable buttons from Tools > Options
 - 🎨 **Native Look** - Seamlessly integrates with Visual Studio's theme
 
 ## 🖼️ Screenshots
@@ -55,7 +56,8 @@ Download the latest `.vsix` file from the [Releases](https://github.com/CodingWi
 2. Click any icon to execute its associated action
 3. Tool windows (Solution Explorer, Terminal, Git Changes) toggle on each click - click once to show, click again to hide
 4. The Debug button automatically shows "Start Debugging" or "Stop Debugging" based on the current debugger state
-5. Enjoy quick access to your favorite tools! 🎉
+5. Edit custom buttons from **Tools** > **Options** > **LaunchyBar** > **Configuration**
+6. Enjoy quick access to your favorite tools! 🎉
 
 ## 📋 Default Items
 
@@ -70,6 +72,48 @@ LaunchyBar comes preconfigured with these items:
 **Bottom Section:**
 - 💻 Terminal
 - ⚙️ Settings
+
+## ⚙️ Custom Configuration
+
+LaunchyBar saves configuration as JSON at:
+
+```
+%LOCALAPPDATA%\CodingWithCalvin\LaunchyBar\config.json
+```
+
+You can also edit the same JSON from **Tools** > **Options** > **LaunchyBar** > **Configuration**.
+
+Example toggle item for Team Explorer:
+
+```json
+{
+  "id": "tfs-team-explorer",
+  "name": "TFS Team Explorer",
+  "iconPath": "KnownMonikers.TeamProject",
+  "type": "ToolWindow",
+  "target": "View.TeamExplorer",
+  "position": "Top",
+  "order": 5,
+  "isEnabled": true
+}
+```
+
+Example toggle item for TFVC Source Control Explorer, if that command is available in your Visual Studio installation:
+
+```json
+{
+  "id": "tfvc-source-control-explorer",
+  "name": "Source Control Explorer",
+  "iconPath": "KnownMonikers.SourceControl",
+  "type": "ToolWindow",
+  "target": "View.TfsSourceControlExplorer",
+  "position": "Top",
+  "order": 6,
+  "isEnabled": true
+}
+```
+
+Use `type: "ToolWindow"` for buttons that should close when clicked again. `VsCommand` buttons execute a Visual Studio command but do not track the window for toggle state. LaunchyBar maps common targets like `View.TeamExplorer`, `View.TfsTeamExplorer`, `View.SourceControlExplorer`, and `View.TfsSourceControlExplorer` to Visual Studio tool window IDs. For tool-window toggle support beyond built-in mappings, set `type` to `ToolWindow` and set `target` to the tool window persistence GUID. Use **Tools** > **Options** > **Environment** > **Keyboard** to confirm command IDs available on your machine.
 
 ## 🤝 Contributing
 

@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="CodingWithCalvin.LaunchyBar\CodingWithCalvin.LaunchyBar.csproj" />
+  <Project Path="..\tests\CodingWithCalvin.LaunchyBar.Tests\CodingWithCalvin.LaunchyBar.Tests.csproj" />
 </Solution>
