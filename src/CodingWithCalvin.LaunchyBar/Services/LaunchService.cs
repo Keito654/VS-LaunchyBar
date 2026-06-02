@@ -8,6 +8,7 @@ using CodingWithCalvin.Otel4Vsix;
 using Community.VisualStudio.Toolkit;
 using EnvDTE;
 using EnvDTE80;
+using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 
@@ -130,6 +131,16 @@ public sealed class LaunchService : ILaunchService
                         }
                     }
                 }
+
+                await HideOtherToolWindowsAsync(item);
+                if (ToolWindowFrameResolver.TryFindOrCreate(shell, guid, out var toolWindowFrame))
+                {
+                    ErrorHandler.ThrowOnFailure(toolWindowFrame!.Show());
+                    return;
+                }
+
+                await VS.Commands.ExecuteAsync(item.Target);
+                return;
             }
         }
 

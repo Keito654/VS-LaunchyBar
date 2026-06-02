@@ -113,7 +113,7 @@ Example toggle item for TFVC Source Control Explorer, if that command is availab
 }
 ```
 
-Use `type: "ToolWindow"` for buttons that should close when clicked again. `VsCommand` buttons execute a Visual Studio command but do not track the window for toggle state. LaunchyBar maps common targets like `View.TeamExplorer`, `View.TfsTeamExplorer`, `View.SourceControlExplorer`, and `View.TfsSourceControlExplorer` to Visual Studio tool window IDs. For tool-window toggle support beyond built-in mappings, set `type` to `ToolWindow` and set `target` to the tool window persistence GUID. Use **Tools** > **Options** > **Environment** > **Keyboard** to confirm command IDs available on your machine.
+Use `type: "ToolWindow"` for buttons that should close when clicked again. `VsCommand` buttons execute a Visual Studio command but do not track the window for toggle state. LaunchyBar maps common targets like `View.TeamExplorer`, `View.TfsTeamExplorer`, `View.SourceControlExplorer`, and `View.TfsSourceControlExplorer` to Visual Studio tool window IDs. These mapped tool-window aliases do not have to match Visual Studio's keyboard command names. For tool-window toggle support beyond built-in mappings, set `type` to `ToolWindow` and set `target` to the tool window persistence GUID. Use **Tools** > **Options** > **Environment** > **Keyboard** to confirm command IDs available on your machine.
 
 ## 🤝 Contributing
 
